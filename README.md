@@ -6,19 +6,19 @@
 ---
 
 ## 1. Giới thiệu
-[cite_start]Dự án này là một phần của đồ án học phần **Dữ liệu lớn (Big Data)**[cite: 2]. [cite_start]Mục tiêu chính là xây dựng một quy trình xử lý dữ liệu lớn từ thu thập đến phân tích[cite: 4], cụ thể là pipeline xử lý dữ liệu phân tán sử dụng **Apache Spark** để làm sạch, biến đổi và tổng hợp dữ liệu giao dịch chứng khoán.
+Dự án này là một phần của đồ án học phần **Dữ liệu lớn (Big Data)**. Mục tiêu chính là xây dựng một quy trình xử lý dữ liệu lớn từ thu thập đến phân tích, cụ thể là pipeline xử lý dữ liệu phân tán sử dụng **Apache Spark** để làm sạch, biến đổi và tổng hợp dữ liệu giao dịch chứng khoán.
 
-[cite_start]Kết quả đầu ra của dự án là bộ dữ liệu sạch, đã được tính toán các chỉ số tài chính (Lợi suất, Độ lệch chuẩn), được lưu trữ lại trên HDFS  để sẵn sàng phục vụ cho bài toán **Tối ưu hóa danh mục đầu tư theo mô hình Markowitz** – mở rộng từ các nghiên cứu trước đây về VN30 giai đoạn 2020-2025.
+Kết quả đầu ra của dự án là bộ dữ liệu sạch, đã được tính toán các chỉ số tài chính (Lợi suất, Độ lệch chuẩn), được lưu trữ lại trên HDFS  để sẵn sàng phục vụ cho bài toán **Tối ưu hóa danh mục đầu tư theo mô hình Markowitz** – mở rộng từ các nghiên cứu trước đây về VN30 giai đoạn 2020-2025.
 
 ---
 
 ## 2. Thông tin đồ án
 
-* [cite_start]**Môn học:** Dữ liệu lớn[cite: 2].
-* [cite_start]**Hình thức:** Đồ án theo nhóm (4 thành viên)[cite: 9].
-* [cite_start]**Phạm vi thực hiện:** Nhóm lựa chọn và thực hiện **01 công đoạn** trong Big Data Pipeline[cite: 12].
-* [cite_start]**Công đoạn đã chọn:** **Bước 4 - Xử lý dữ liệu **[cite: 50].
-* [cite_start]**Công cụ chính:** Apache Spark & HDFS[cite: 51].
+* **Môn học:** Dữ liệu lớn.
+* **Hình thức:** Đồ án theo nhóm (4 thành viên).
+* **Phạm vi thực hiện:** Nhóm lựa chọn và thực hiện **01 công đoạn** trong Big Data Pipeline.
+* **Công đoạn đã chọn:** **Bước 4 - Xử lý dữ liệu **.
+* **Công cụ chính:** Apache Spark & HDFS.
 
 ---
 
