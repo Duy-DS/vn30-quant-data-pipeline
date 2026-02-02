@@ -69,8 +69,10 @@ Chi tiết các bước xử lý:
   - Ghi dữ liệu đã xử lý ngược lại xuống HDFS.
 
   - Định dạng lưu trữ: Parquet (để tối ưu hóa dung lượng và tốc độ truy vấn cho nhóm Phân tích sau này).
+ 
+---
 
-##5. Phân công công việc
+## 5. Phân công công việc
 
 Thành viên,Vai trò (Role),Nhiệm vụ chính (Main Tasks)
 Thành viên 1 (Leader),System Architect,- Thiết lập môi trường Hadoop/Spark.- Xây dựng kiến trúc Pipeline chính.- Code logic tài chính cốt lõi (Markowitz params).
@@ -78,7 +80,9 @@ Thành viên 2,Data Engineer 1,"- Chuyên trách phần Cleaning.- Xử lý nhi�
 Thành viên 3,Data Engineer 2,"- Chuyên trách phần Aggregation.- Thực hiện các phép biến đổi GroupBy, Window Functions.- Pivot dữ liệu sang dạng ma trận."
 Thành viên 4,DevOps & QA,- Quản lý I/O với HDFS (Input/Output).- Viết Unit Test kiểm tra tính đúng đắn của dữ liệu.- Benchmark hiệu năng hệ thống.
 
-##6. Yêu cầu cài đặt & Chạy
+---
+
+## 6. Yêu cầu cài đặt & Chạy
 
 Prerequisites
 Java 8+
@@ -92,6 +96,10 @@ Python 3.8+ (PySpark)
 Hướng dẫn chạy:
 ...
 
-##7. Roadmap phát triển
+---
 
-##8. Tài liệu tham khảo
+## 7. Roadmap phát triển
+
+---
+
+## 8. Tài liệu tham khảo
