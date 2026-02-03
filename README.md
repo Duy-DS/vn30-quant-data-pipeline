@@ -74,11 +74,12 @@ Chi tiết các bước xử lý:
 
 ## 5. Phân công công việc
 
-Thành viên,Vai trò (Role),Nhiệm vụ chính (Main Tasks)
-Thành viên 1 (Leader),System Architect,- Thiết lập môi trường Hadoop/Spark.- Xây dựng kiến trúc Pipeline chính.- Code logic tài chính cốt lõi (Markowitz params).
-Thành viên 2,Data Engineer 1,"- Chuyên trách phần Cleaning.- Xử lý nhiễu, chuẩn hóa định dạng dữ liệu.- Viết UDF để validate mã chứng khoán."
-Thành viên 3,Data Engineer 2,"- Chuyên trách phần Aggregation.- Thực hiện các phép biến đổi GroupBy, Window Functions.- Pivot dữ liệu sang dạng ma trận."
-Thành viên 4,DevOps & QA,- Quản lý I/O với HDFS (Input/Output).- Viết Unit Test kiểm tra tính đúng đắn của dữ liệu.- Benchmark hiệu năng hệ thống.
+| Thành viên | Vai trò (Role) | Nhiệm vụ chính (Main Tasks) | Đầu ra (Deliverables) |
+| :--- | :--- | :--- | :--- |
+| **Thành viên 1 (Leader)** | **System Architect** | - Thiết lập môi trường Hadoop & Spark Cluster.<br>- Xây dựng kiến trúc Pipeline xử lý chính.<br>- Viết code logic tài chính cốt lõi (tính toán Markowitz params). | - Source code khung (Skeleton).<br>- Script tính toán logic tài chính. |
+| **Thành viên 2** | **Data Engineer 1** | - Chuyên trách module **Cleaning**.<br>- Xử lý dữ liệu nhiễu, null, outlier.<br>- Viết UDF (User Defined Function) để validate mã chứng khoán. | - Module `cleaning.py`.<br>- Báo cáo chất lượng dữ liệu. |
+| **Thành viên 3** | **Data Engineer 2** | - Chuyên trách module **Aggregation**.<br>- Thực hiện các phép biến đổi GroupBy, Window Functions.<br>- Pivot dữ liệu sang dạng ma trận (Wide format). | - Module `aggregation.py`.<br>- Bảng dữ liệu dạng Ma trận hiệp phương sai. |
+| **Thành viên 4** | **DevOps & QA** | - Quản lý I/O với HDFS (Input/Output).<br>- Viết Unit Test kiểm tra tính đúng đắn của dữ liệu.<br>- Benchmark hiệu năng hệ thống (đo thời gian xử lý). | - Cấu trúc thư mục HDFS.<br>- Báo cáo hiệu năng & Test cases. |
 
 ---
 
