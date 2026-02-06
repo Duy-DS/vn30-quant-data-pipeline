@@ -5,3 +5,8 @@
 2. Adjustments: for adjust existing files, include codes and implements
 3. Intend: for what's to do next
 
+
+### : 06/02/2026
+1. Add: Configured GitHub Watcher webhook in .github/workflows/ci-cd.yml for Discord notifications on push/PR events.
+2. Adjustments: Refactored module imports in src/main.py and src/utils.py to support local execution. Updated requirements.txt.
+3. Intend: Verify webhook delivery and pipeline execution.

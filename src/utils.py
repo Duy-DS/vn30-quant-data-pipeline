@@ -1,7 +1,8 @@
 import requests
 import json
 import time
-from src.config import DISCORD_WEBHOOK_URL
+import config
+from config import DISCORD_WEBHOOK_URL
 
 def send_discord_alert(message, status="info"):
     """

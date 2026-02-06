@@ -4,10 +4,11 @@ import sys
 import os
 
 # Import modules
-from src.utils import send_discord_alert
-from src import config
+from utils import send_discord_alert
+import config
 # Import module của thành viên (sẽ code sau)
-from src import cleaning, aggregation
+import cleaning
+import aggregation
 
 def main():
     start_time = time.time()

@@ -1,0 +1,21 @@
+name: GitHub Watcher
+
+on:
+  push:
+    branches: [ "main", "master", "dev" ]
+  pull_request:
+    branches: [ "main", "master", "dev" ]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Discord Notification
+        env:
+          DISCORD_WEBHOOK: "https://discord.com/api/webhooks/1468429108240453823/6Orgyqlk-wgfPagwVU4D6Z-RjcEC7w64e5VyVzypSxJuhIDJpxxr3fulCDL1PsmczjGB"
+        uses: Ilshidur/action-discord@master
+        with:
+          args: '{{ EVENT_PAYLOAD.repository.full_name }} has been pushed to.'
