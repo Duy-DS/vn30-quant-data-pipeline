@@ -8,5 +8,5 @@
 
 ### : 06/02/2026
 1. Add: Configured GitHub Watcher webhook in .github/workflows/ci-cd.yml for Discord notifications on push/PR events.
-2. Adjustments: Refactored module imports in src/main.py and src/utils.py to support local execution. Updated requirements.txt.
+2. Adjustments: Refactored module imports in src/main.py and src/utils.py. Enhanced Discord notification message in CI/CD workflow.
 3. Intend: Verify webhook delivery and pipeline execution.
