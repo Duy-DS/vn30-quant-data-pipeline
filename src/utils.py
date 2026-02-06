@@ -28,6 +28,15 @@ def send_discord_alert(message, status="info"):
     }
     
     try:
-        requests.post(DISCORD_WEBHOOK_URL, json=payload)
+        response = requests.post(config.DISCORD_WEBHOOK_URL, json=payload)
+        # In ra mã trạng thái để kiểm tra
+        print(f"-> Discord Response Code: {response.status_code}") 
+        
+        if response.status_code == 204:
+            print("-> Gửi Webhook thành công!")
+        else:
+            print(f"-> Gửi thất bại. Nội dung lỗi: {response.text}")
+            
     except Exception as e:
-        print(f"Lỗi gửi Discord: {e}")
+        print(f"🚨 Không thể kết nối tới Discord: {e}")
+        
