@@ -12,3 +12,5 @@
 3. Intend: Verify webhook delivery and pipeline execution.
 4. Feature: Upgraded Discord notifications to use Rich Embeds with detailed runtime metrics (Rows Processed, Execution Time, Spark Version) in src/utils.py and src/main.py.
 5. Config: Separated webhook configuration: GitHub Watcher for CI/CD events and Pipeline Monitor for Spark application logs.
+6. Refactor: Merged `test_webhook.py` logic into `src/config.py`. Implemented `send_github_webhook` with dynamic branch resolution and CI/CD status reporting.
+7. CI/CD: Updated `.github/workflows/ci-cd.yml` to use `src/config.py` for notifications, enabling rich embed reports for build status.

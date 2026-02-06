@@ -3,7 +3,7 @@ import time
 import config
 
 def send_discord_alert(message, status="info", metrics=None):
-    if not config.DISCORD_WEBHOOK_URL:
+    if not config.SPARK_WEBHOOK_URL:
         print(f"[LOCAL LOG] {message}")
         return
 
@@ -35,7 +35,7 @@ def send_discord_alert(message, status="info", metrics=None):
     payload = {"embeds": [embed]}
     
     try:
-        response = requests.post(config.DISCORD_WEBHOOK_URL, json=payload)
+        response = requests.post(config.SPARK_WEBHOOK_URL, json=payload)
         if response.status_code != 204:
             print(f"-> Gửi thất bại: {response.text}")
     except Exception as e:
