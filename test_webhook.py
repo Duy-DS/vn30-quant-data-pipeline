@@ -4,7 +4,7 @@ import time
 
 # --- CẤU HÌNH ---
 # Dán cái Webhook URL của kênh #🚀-pipeline-monitor vào đây
-WEBHOOK_URL = "https://discord.com/api/webhooks/1468431504148402418/NgN5FYLPXsWx2DsFHWFSzRm3J36xYG3FavrNRDlEnhKbeeTI5AveTjHrOtPF_oAcMTss"
+WEBHOOK_URL = "https://discord.com/api/webhooks/1468429108240453823/6Orgyqlk-wgfPagwVU4D6Z-RjcEC7w64e5VyVzypSxJuhIDJpxxr3fulCDL1PsmczjGB"
 
 def send_alert(message, status="info"):
     """

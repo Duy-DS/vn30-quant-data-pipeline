@@ -11,3 +11,4 @@
 2. Adjustments: Refactored module imports in src/main.py and src/utils.py. Enhanced Discord notification message in CI/CD workflow.
 3. Intend: Verify webhook delivery and pipeline execution.
 4. Feature: Upgraded Discord notifications to use Rich Embeds with detailed runtime metrics (Rows Processed, Execution Time, Spark Version) in src/utils.py and src/main.py.
+5. Config: Unified Spark Pipeline notifications to use the GitHub Watcher webhook for centralized monitoring.
