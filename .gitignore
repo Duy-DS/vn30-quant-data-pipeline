@@ -5,6 +5,5 @@ __pycache__/
 venv/
 .venv/
 __pycache__/
-data/*.csv
-.DS_Store
-data/
+data/*
+!data/.gitkeep

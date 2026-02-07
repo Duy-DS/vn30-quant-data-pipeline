@@ -20,6 +20,11 @@ Kết quả đầu ra của dự án là bộ dữ liệu sạch, đã được 
 * **Công đoạn đã chọn:** **Bước 4 - Xử lý dữ liệu **.
 * **Công cụ chính:** Apache Spark & HDFS.
 
+> **Lưu ý về Dữ liệu:**  
+> Vì lý do bảo mật và dung lượng, các file dữ liệu thô (`data/*.csv`) không được đưa lên Git.  
+> Chỉ file `.gitkeep` được giữ lại để duy trì cấu trúc thư mục.  
+> Khi clone repo về, vui lòng chạy `python src/ingestion.py` để tự động tải lại bộ dữ liệu mới nhất.
+
 ---
 
 ## 3. Câu hỏi nghiên cứu
