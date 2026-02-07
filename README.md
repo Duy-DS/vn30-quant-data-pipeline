@@ -85,17 +85,20 @@ Chi tiết các bước xử lý:
 
 ## 6. Yêu cầu cài đặt & Chạy
 
-Prerequisites
-Java 8+
+### Prerequisites
+- Java 8+
+- Hadoop HDFS (Docker hoặc Cluster thực tế)
+- Apache Spark 3.x
+- Python 3.10+ (PySpark)
 
-Hadoop HDFS (Docker hoặc Cluster thực tế)
+### 📘 Hướng dẫn chi tiết cho thành viên nhóm
+Vui lòng đọc file **[TEAM_GUIDE.md](TEAM_GUIDE.md)** để biết cách cài đặt môi trường, chạy pipeline và nhận nhiệm vụ chi tiết.
 
-Apache Spark 3.x
-
-Python 3.8+ (PySpark)
-
-Hướng dẫn chạy:
-...
+```bash
+# Quick Start
+pip install -r requirements.txt
+python src/main.py
+```
 
 ---
 

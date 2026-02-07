@@ -1,51 +1,87 @@
+# src/main.py
 from pyspark.sql import SparkSession
 import time
 import sys
 import os
+import pandas as pd
 
-# Import modules
 from utils import send_discord_alert
 import config
-# Import module của thành viên
 import cleaning
 import aggregation
+import ingestion 
+import optimization
 
 def main():
     start_time = time.time()
-    # Thông báo bắt đầu nhẹ nhàng
-    send_discord_alert("🔄 **START:** Pipeline đang khởi động dữ liệu...", "info")
+    send_discord_alert("[INFO] START: Pipeline is starting data processing... (System Architect Mode)", "info")
 
     try:
         # 1. Khởi tạo Spark
-        spark = SparkSession.builder.appName("Group4_BigData").master("local[*]").getOrCreate()
-
-        # 2. Giả lập dữ liệu (Thực tế là df = spark.read...)
-        data = [("User1", "2023-01-01", 100), ("User2", "2023-01-01", None), ("User1", "2023-01-02", 200)]
-        df_raw = spark.createDataFrame(data, ["user_id", "date", "amount"])
+        spark = SparkSession.builder \
+            .appName("Group4_BigData_Architect") \
+            .master("local[*]") \
+            .config("spark.sql.execution.arrow.pyspark.enabled", "true") \
+            .getOrCreate()
         
-        # 3. Xử lý
+        spark.sparkContext.setLogLevel("ERROR")
+
+        # 2. Tự động kiểm tra và tải dữ liệu nếu thư mục data trống
+        data_dir = os.path.join(os.getcwd(), 'data')
+        if not os.path.exists(data_dir) or len(os.listdir(data_dir)) < 5:
+            print("-> Data directory empty or missing files. Downloading VN30 data...")
+            ingestion.download_data()
+
+        # 3. Đọc dữ liệu thật từ các file CSV đã tải
+        # Spark sẽ đọc song song tất cả các file .csv trong folder data
+        # Define schema explicitly or ensure header is read correctly
+        df_raw = spark.read.csv(f"{data_dir}/*.csv", header=True, inferSchema=True)
+        row_count = df_raw.count()
+        print(f"-> Loaded {row_count} rows from VN30 data.")
+
+        # 4. Xử lý qua module của thành viên (Cleaning - Member 2)
+        # Note: clean_data needs to return a DataFrame compatible with aggregation
         df_clean = cleaning.clean_data(df_raw)
-        df_final = aggregation.aggregate_data(df_clean)
-
-        # 4. Tính toán Metrics (Đây là điểm khác biệt với GitHub)
-        duration = round(time.time() - start_time, 2)
-        row_count = df_final.count()
         
-        # Chuẩn bị bảng thông số
+        # 5. Data Aggregation & Transformation (Member 3 Placeholder)
+        # Convert Spark DataFrame to customized Pandas DataFrame for Optimization
+        df_wide = aggregation.aggregate_data(df_clean)
+        
+        # 6. Core Logic: Markowitz Portfolio Optimization (System Architect)
+        print("-> Running Markowitz Optimization...")
+        opt_results = optimization.calculate_optimal_portfolio(df_wide)
+        
+        # Output Results
+        print("\n" + "="*40)
+        print("   OPTIMAL PORTFOLIO ALLOCATION")
+        print("="*40)
+        print(f"   Expected Annual Return: {opt_results['expected_annual_return'] * 100:.2f}%")
+        print(f"   Annual Volatility:      {opt_results['annual_volatility'] * 100:.2f}%")
+        print(f"   Sharpe Ratio:           {opt_results['sharpe_ratio']:.4f}")
+        print("-" * 40)
+        print("   Weights:")
+        for ticker, weight in opt_results['optimal_weights'].items():
+            if weight > 0.01: # Show only significant weights
+                print(f"   - {ticker}: {weight * 100:.2f}%")
+        print("="*40 + "\n")
+
+        # 7. Tính toán Metrics vận hành
+        duration = round(time.time() - start_time, 2)
+        
         stats = {
-            "Rows Processed": f"{row_count} records",
+            "Total Records": f"{row_count:,} rows",
             "Execution Time": f"{duration}s",
-            "Spark Version": spark.version,
-            "Environment": "Local-Dev"
+            "Sharpe Ratio": f"{opt_results['sharpe_ratio']:.2f}",
+            "Top Stock": max(opt_results['optimal_weights'], key=opt_results['optimal_weights'].get)
         }
 
-        # Gửi báo cáo thành công với các cột thông số
-        send_discord_alert("✅ **SUCCESS:** Dữ liệu đã được tổng hợp thành công!", "success", metrics=stats)
+        send_discord_alert("[SUCCESS] Pipeline completed Markowitz optimization!", "success", metrics=stats)
         
         spark.stop()
 
     except Exception as e:
-        error_msg = f"🚨 **CRITICAL ERROR:** {str(e)}"
+        error_msg = f"[CRITICAL ERROR] {str(e)}"
+        print(error_msg)
         send_discord_alert(error_msg, "error")
         sys.exit(1)
 
