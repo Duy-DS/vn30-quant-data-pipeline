@@ -1,0 +1,26 @@
+Các lệnh chạy trên terminal
+
+Tạo môi trường ảo:
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+python src/main.py
+
+---
+Chạy bằng docker
+
+Kiểm tra phiên bản
+docker --version
+docker info
+
+Build image từ Dockerfile:
+cd "F:\Study Materials\Môn Ngành\Big Data\BigData_Final_PJ"
+
+Build:
+docker build -t bigdata_group4 .
+
+docker build --no-cache -t bigdata_group4 . (dùng --no-cache để bỏ cache image cũ)
+
+Run: 
+mkdir data -Force
+docker run --rm -it -v ${PWD}\data:/app/data bigdata_group4
