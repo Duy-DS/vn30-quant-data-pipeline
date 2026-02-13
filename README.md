@@ -20,11 +20,6 @@ Kết quả đầu ra của dự án là bộ dữ liệu sạch, đã được 
 * **Công đoạn đã chọn:** **Bước 4 - Xử lý dữ liệu **.
 * **Công cụ chính:** Apache Spark & HDFS.
 
-> **Lưu ý về Dữ liệu:**  
-> Vì lý do bảo mật và dung lượng, các file dữ liệu thô (`data/*.csv`) không được đưa lên Git.  
-> Chỉ file `.gitkeep` được giữ lại để duy trì cấu trúc thư mục.  
-> Khi clone repo về, vui lòng chạy `python src/ingestion.py` để tự động tải lại bộ dữ liệu mới nhất.
-
 ---
 
 ## 3. Câu hỏi nghiên cứu
@@ -90,20 +85,17 @@ Chi tiết các bước xử lý:
 
 ## 6. Yêu cầu cài đặt & Chạy
 
-### Prerequisites
-- Java 8+
-- Hadoop HDFS (Docker hoặc Cluster thực tế)
-- Apache Spark 3.x
-- Python 3.10+ (PySpark)
+Prerequisites
+Java 8+
 
-### 📘 Hướng dẫn chi tiết cho thành viên nhóm
-Vui lòng đọc file **[TEAM_GUIDE.md](TEAM_GUIDE.md)** để biết cách cài đặt môi trường, chạy pipeline và nhận nhiệm vụ chi tiết.
+Hadoop HDFS (Docker hoặc Cluster thực tế)
 
-```bash
-# Quick Start
-pip install -r requirements.txt
-python src/main.py
-```
+Apache Spark 3.x
+
+Python 3.8+ (PySpark)
+
+Hướng dẫn chạy:
+...
 
 ---
 

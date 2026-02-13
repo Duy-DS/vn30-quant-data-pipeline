@@ -1,9 +1,13 @@
 import requests
+import json
 import time
-import config
+from src.config import DISCORD_WEBHOOK_URL
 
-def send_discord_alert(message, status="info", metrics=None):
-    if not config.SPARK_WEBHOOK_URL:
+def send_discord_alert(message, status="info"):
+    """
+    Gửi log về Discord. status: 'info', 'success', 'error'
+    """
+    if not DISCORD_WEBHOOK_URL:
         print(f"[LOCAL LOG] {message}")
         return
 
@@ -13,30 +17,17 @@ def send_discord_alert(message, status="info", metrics=None):
         "error": 15548997   # Red
     }
     
-    # Tạo cấu trúc Embed chuyên nghiệp
-    embed = {
-        "title": "📊 Pipeline Operational Report",
-        "description": message,
-        "color": colors.get(status, 3447003),
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),
-        "fields": [],
-        "footer": {"text": "System: PySpark Cluster Mode"}
+    payload = {
+        "embeds": [{
+            "title": "🚀 Big Data Pipeline Monitor",
+            "description": message,
+            "color": colors.get(status, 3447003),
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),
+            "footer": {"text": "Architecture by Leader"}
+        }]
     }
-
-    # Nếu có metrics, bot sẽ tự động tạo các cột thông số (GitHub App không có cái này)
-    if metrics:
-        for key, value in metrics.items():
-            embed["fields"].append({
-                "name": key,
-                "value": f"`{value}`",
-                "inline": True
-            })
-
-    payload = {"embeds": [embed]}
     
     try:
-        response = requests.post(config.SPARK_WEBHOOK_URL, json=payload)
-        if response.status_code != 204:
-            print(f"-> Gửi thất bại: {response.text}")
+        requests.post(DISCORD_WEBHOOK_URL, json=payload)
     except Exception as e:
-        print(f"🚨 Lỗi kết nối Discord: {e}")
+        print(f"Lỗi gửi Discord: {e}")
