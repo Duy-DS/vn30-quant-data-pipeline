@@ -1,9 +1,13 @@
 import requests
 import json
 import time
-from src.config import DISCORD_WEBHOOK_URL
+from config import DISCORD_WEBHOOK_URL
 
-def send_discord_alert(message, status="info"):
+def send_discord_alert(message, status="info", metrics=None):
+    if metrics:
+        metrics_text = "\n".join([f"- {k}: {v}" for k, v in metrics.items()])
+        message = f"{message}\n\nOperational Metrics:\n{metrics_text}"
+        
     """
     Gửi log về Discord. status: 'info', 'success', 'error'
     """
