@@ -2,9 +2,9 @@ name: GitHub Watcher
 
 on:
   push:
-    branches: [ "main", "master", "dev" ]
+    branches: [ "**" ]
   pull_request:
-    branches: [ "main", "master", "dev" ]
+    branches: [ "**" ]
 
 jobs:
   notify:

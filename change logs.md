@@ -24,3 +24,9 @@
    - `src/aggregation.py`: Updated `aggregate_data` to transform Spark DataFrame to Wide-Format Pandas DataFrame.
 3. Intend: Member 2 and Member 3 to implement comprehensive Cleaning and Aggregation logic respectively.
 
+### : 3/3/2026
+1. Add: 
+2. Adjustments: 
+   - `ci-cd.yml`: Update logic from only notify main branch into all branches
+3. Intend: 
+
