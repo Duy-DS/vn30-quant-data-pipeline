@@ -21,4 +21,29 @@
 3. Intend:
    - Pin/confirm compatible versions for `vnstock`, Python, and Java in Docker for reproducible builds across machines.
    - Add minimal data validation (schema check + empty data handling) and write wide matrix output to file for later reuse.
+
    - Improve documentation in README: required volume mount, expected `data/*.csv` format, and common troubleshooting steps.
+## 2026-03-05 (NguyenThanhDat/ Member 2)
+
+1. Add:
+   - Data Cleaning & Validation pipeline implemented in Spark.
+   - Schema enforcement for financial dataset: casting date → Timestamp, ticker → String, price/volume → Double to ensure consistent DataFrame types.
+   - Missing value imputation:
+      - Forward-fill strategy for price using window function partitioned by ticker and ordered by time.
+      - Mean imputation for volume to replace remaining null values.
+   - Data validation rules:
+      - Removal of invalid records containing negative price or volume.
+      - Ticker validation ensuring only VN30 tickers are retained in the dataset.
+   - Outlier handling module using IQR method:
+      - Approximate quantile calculation (Q1, Q3).
+      - Price bounds detection using 1.5 × IQR.
+      - Winsorization applied to cap extreme price spikes instead of dropping records.
+   - Adjustments:
+      - Replaced initial placeholder cleaning logic (df.dropna()) with a full cleaning pipeline including imputation, validation, and outlier treatment.
+      - Added Spark Window specification for time-series forward filling of stock prices.
+      - Integrated ticker whitelist for VN30 to prevent ingestion of invalid or unrelated stock symbols.
+   - Intend:
+      - Extend validation layer with additional checks (duplicate timestamps, abnormal volume spikes).
+      - Log statistics of cleaned vs removed records for pipeline monitoring.
+      - Optimize Spark performance for large datasets (avoid expensive .collect() operations where possible).
+      - Add optional configuration for different imputation strategies depending on dataset characteristics.
