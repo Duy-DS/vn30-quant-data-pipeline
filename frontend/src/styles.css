@@ -735,3 +735,147 @@ select {
     min-width: 460px;
   }
 }
+
+/* Markowitz Portfolio Navigation & Visualizations */
+.top-nav-wrapper {
+  min-height: 100vh;
+}
+
+.app-nav {
+  max-width: 1180px;
+  margin: 24px auto -24px;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app-nav__tab {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.app-nav__tab:hover {
+  border-color: var(--panel-accent);
+}
+
+.app-nav__tab--active {
+  background: var(--panel-accent);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.portfolio-stack {
+  display: grid;
+  gap: 24px;
+}
+
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 24px;
+}
+
+.strategy-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.strategy-pill {
+  display: grid;
+  text-align: left;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.strategy-pill span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.strategy-pill--active {
+  border-color: var(--panel-accent);
+  background: var(--panel-accent-soft);
+}
+
+.chart-frame {
+  display: grid;
+  gap: 12px;
+}
+
+.svg-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item--muted {
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.cluster-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cluster-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.allocation-table-wrap {
+  overflow-x: auto;
+}
+
+.weight-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(24, 32, 46, 0.08);
+  overflow: hidden;
+}
+
+.weight-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}

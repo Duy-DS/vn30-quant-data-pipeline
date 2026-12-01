@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -8,6 +9,7 @@ import pandas as pd
 
 from src.core.pipeline_config import get_default_gold_outputs, get_default_gold_root_uri, get_local_api_export_root
 from src.core.spark_runtime import create_spark_session
+from src.gold.markowitz_optimizer import optimize_markowitz_portfolio
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 LOGGER = logging.getLogger(__name__)
@@ -133,6 +135,22 @@ def build_api_payloads(
         for row in covariance_rows[value_columns].to_numpy().tolist()
     ]
 
+    markowitz_payload = None
+    if len(available_tickers) >= 2 and not returns_sorted.empty:
+        markowitz_payload = optimize_markowitz_portfolio(
+            df_returns=returns_sorted,
+            df_covariance=covariance_rows,
+            generated_at=generated_at,
+        )
+
+    datasets_index = {
+        "overview": "overview/market_daily_summary.json",
+        "tickers": "tickers/list.json",
+        "covariance": "covariance/matrix.json",
+    }
+    if markowitz_payload is not None:
+        datasets_index["portfolio"] = "portfolio/markowitz.json"
+
     payloads = {
         "metadata": {
             "generated_at": generated_at,
@@ -140,11 +158,7 @@ def build_api_payloads(
             "latest_data_date": latest_data_date,
             "date_range": date_range,
             "available_tickers": available_tickers,
-            "datasets": {
-                "overview": "overview/market_daily_summary.json",
-                "tickers": "tickers/list.json",
-                "covariance": "covariance/matrix.json",
-            },
+            "datasets": datasets_index,
             "totals": {
                 "ticker_count": len(available_tickers),
                 "market_points": int(len(market_sorted)),
@@ -162,8 +176,15 @@ def build_api_payloads(
             "tickers": value_columns,
             "matrix": covariance_matrix,
         },
+        "portfolio": markowitz_payload,
     }
     return payloads
+
+
+def _atomic_write_json(path: Path, data: Any) -> None:
+    tmp_path = path.with_suffix(f"{path.suffix}.tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, path)
 
 
 def write_api_payloads(export_root: str, payloads: Dict[str, Any]) -> Dict[str, str]:
@@ -171,8 +192,9 @@ def write_api_payloads(export_root: str, payloads: Dict[str, Any]) -> Dict[str, 
     overview_dir = root / "overview"
     tickers_dir = root / "tickers"
     covariance_dir = root / "covariance"
+    portfolio_dir = root / "portfolio"
 
-    for directory in [root, overview_dir, tickers_dir, covariance_dir]:
+    for directory in [root, overview_dir, tickers_dir, covariance_dir, portfolio_dir]:
         directory.mkdir(parents=True, exist_ok=True)
 
     output_paths = {
@@ -188,27 +210,22 @@ def write_api_payloads(export_root: str, payloads: Dict[str, Any]) -> Dict[str, 
         tickers_dir,
         {"list.json", *(f"{ticker}.json" for ticker in payloads["ticker_details"].keys())},
     )
+    expected_portfolio = {"markowitz.json"} if payloads.get("portfolio") is not None else set()
+    _prune_stale_json_files(portfolio_dir, expected_portfolio)
 
-    Path(output_paths["metadata"]).write_text(
-        json.dumps(payloads["metadata"], ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    Path(output_paths["overview"]).write_text(
-        json.dumps(payloads["overview"], ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    Path(output_paths["ticker_list"]).write_text(
-        json.dumps(payloads["ticker_list"], ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    Path(output_paths["covariance"]).write_text(
-        json.dumps(payloads["covariance"], ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    _atomic_write_json(Path(output_paths["metadata"]), payloads["metadata"])
+    _atomic_write_json(Path(output_paths["overview"]), payloads["overview"])
+    _atomic_write_json(Path(output_paths["ticker_list"]), payloads["ticker_list"])
+    _atomic_write_json(Path(output_paths["covariance"]), payloads["covariance"])
+
+    if payloads.get("portfolio") is not None:
+        portfolio_path = portfolio_dir / "markowitz.json"
+        _atomic_write_json(portfolio_path, payloads["portfolio"])
+        output_paths["portfolio"] = str(portfolio_path)
 
     for ticker, detail in payloads["ticker_details"].items():
         ticker_path = tickers_dir / f"{ticker}.json"
-        ticker_path.write_text(json.dumps(detail, ensure_ascii=False, indent=2), encoding="utf-8")
+        _atomic_write_json(ticker_path, detail)
         output_paths[f"ticker:{ticker}"] = str(ticker_path)
 
     return output_paths

@@ -1,8 +1,10 @@
 import type {
   CovarianceResponse,
   HealthResponse,
+  MarkowitzOptimizationResponse,
   MetadataResponse,
   OverviewResponse,
+  StrategyKey,
   TickerDetailResponse,
   TickerListItem,
 } from "../types/api";
@@ -75,4 +77,10 @@ export function getTickerDetail(ticker: string): Promise<TickerDetailResponse> {
 export function getCovariance(tickers?: string[]): Promise<CovarianceResponse> {
   const query = tickers && tickers.length ? `?tickers=${tickers.join(",")}` : "";
   return requestJson<CovarianceResponse>(`/api/v1/covariance${query}`);
+}
+
+export function fetchPortfolioOptimization(
+  strategy: StrategyKey = "max_sharpe",
+): Promise<MarkowitzOptimizationResponse> {
+  return requestJson<MarkowitzOptimizationResponse>(`/api/v1/portfolio/optimize?strategy=${strategy}`);
 }

@@ -30,6 +30,7 @@ Tất cả các endpoint đều sử dụng phương thức `GET`, không yêu c
 | `GET` | `/api/v1/tickers` | [ticker.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/backend/app/api/ticker.py) | Không có | `list[TickerListItem]` | `200`, `503` |
 | `GET` | `/api/v1/tickers/{ticker}` | [ticker.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/backend/app/api/ticker.py) | Path: `ticker: str` (tự động `strip().upper()`) | `TickerDetailResponse` | `200`, `404`, `503` |
 | `GET` | `/api/v1/covariance` | [covariance.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/backend/app/api/covariance.py) | Query: `tickers: str \| None` (danh sách mã cách nhau bởi dấu phẩy) | `CovarianceResponse` | `200`, `404`, `503` |
+| `GET` | `/api/v1/portfolio/optimize` | [portfolio.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/vn30-quant-data-pipeline/backend/app/api/portfolio.py) | Query: `strategy: Literal["max_sharpe", "min_volatility", "equal_weight"]` | `MarkowitzOptimizationResponse` | `200`, `422`, `503` |
 
 ---
 
@@ -180,6 +181,12 @@ Tất cả các endpoint đều sử dụng phương thức `GET`, không yêu c
   ]
 }
 ```
+
+### 3.7. `GET /api/v1/portfolio/optimize`
+- **Tham số tùy chọn:** `?strategy=max_sharpe` (`max_sharpe`, `min_volatility`, `equal_weight`). Mặc định là `max_sharpe`.
+- **Pydantic Schema ([backend/app/schemas/portfolio.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/vn30-quant-data-pipeline/backend/app/schemas/portfolio.py)):**
+  - `MarkowitzOptimizationResponse`: `generated_at`, `selected_strategy`, `risk_free_rate`, `max_weight_cap`, `trading_days_per_year`, `ticker_count`, `highlighted_strategy` (`PortfolioStrategySummary`), `clusters` (`list[ClusterSummary]`), `assets` (`list[AssetSummary]`), `strategies`, `efficient_frontier` (`list[FrontierPoint]`), `backtest_series` (`list[BacktestPoint]`).
+- **Nguồn dữ liệu tĩnh (`ADR-001`):** Đọc chỉ-đọc từ `data/api/portfolio/markowitz.json` (tạo bởi `src/gold/markowitz_optimizer.py` hoặc `src/serving/export_gold_for_api.py`).
 
 ---
 

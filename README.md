@@ -173,7 +173,7 @@ BigData_PJ_v2/
 └── requirements.txt                # Dependencies tổng hợp cho Pipeline & CI
 ```
 
-### Hướng dẫn Triển khai Nhanh (Quickstart)
+### Hướng dẫn Triển khai Nhanh (Quickstart với Docker Compose Profiles & Makefile)
 
 1. **Cấu hình môi trường:**
    ```powershell
@@ -181,18 +181,26 @@ BigData_PJ_v2/
    ```
    *(Cập nhật `DATA_WEBHOOK_URL` và `HEALTH_WEBHOOK_URL` trong `.env` nếu muốn nhận thông báo Discord).*
 
-2. **Khởi động cụm Docker HDFS & PySpark:**
+2. **Khởi chạy nhanh tầng Web (Backend `:8000` + Frontend `:5173`, không tốn RAM cho Hadoop/Spark):**
    ```powershell
-   docker compose -f docker/docker-compose.yml up -d --build
+   make up-web
+   # Hoặc: docker compose -f docker/docker-compose.yml --profile web up -d --build
    ```
 
-3. **Chạy Pipeline Medallion (Bronze → Silver → Gold) & Export Serving JSON:**
+3. **Khởi chạy cụm Pipeline (HDFS + Jupyter/Spark) hoặc Toàn bộ Stack (1-click):**
    ```powershell
-   docker compose -f docker/docker-compose.yml exec jupyter python -m src.monitoring.discord_notifier
-   docker compose -f docker/docker-compose.yml exec jupyter python -m src.serving.export_gold_for_api
+   make up-pipeline   # Chỉ bật namenode, datanode, jupyter-workspace
+   make up-all        # Bật toàn bộ cả pipeline + web
+   make down          # Dừng và dọn sạch toàn bộ container/network/orphan listeners
    ```
 
-4. **Khởi chạy Backend API (`:8000`) & Frontend Dashboard (`:5173`):**
+4. **Chạy Pipeline Medallion (Bronze → Silver → Gold) & Export Serving JSON:**
+   ```powershell
+   docker compose -f docker/docker-compose.yml --profile pipeline exec jupyter python -m src.monitoring.discord_notifier
+   docker compose -f docker/docker-compose.yml --profile pipeline exec jupyter python -m src.serving.export_gold_for_api
+   ```
+
+5. **Chế độ Fallback chạy trực tiếp trên Local Host (không qua Docker cho Web):**
    ```powershell
    # Terminal 1: Backend FastAPI
    python -m pip install -r backend\requirements.txt
@@ -204,7 +212,7 @@ BigData_PJ_v2/
    npm run dev
    ```
 
-5. **(Tùy chọn) Chạy Bot giám sát sức khỏe API:**
+6. **(Tùy chọn) Chạy Bot giám sát sức khỏe API:**
    ```powershell
    python -m src.monitoring.system_health_check
    ```

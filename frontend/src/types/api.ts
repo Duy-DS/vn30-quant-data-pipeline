@@ -1,4 +1,4 @@
-﻿export type DateRange = {
+export type DateRange = {
   start: string | null;
   end: string | null;
 };
@@ -20,6 +20,7 @@ export type MetadataResponse = {
     overview: string;
     tickers: string;
     covariance: string;
+    portfolio?: string;
   };
   totals: {
     ticker_count: number;
@@ -83,4 +84,68 @@ export type TickerDetailResponse = {
 export type CovarianceResponse = {
   tickers: string[];
   matrix: number[][];
+};
+
+export type StrategyKey = "max_sharpe" | "min_volatility" | "equal_weight";
+
+export type AssetAllocationItem = {
+  ticker: string;
+  cluster_id: number;
+  cluster_label: string;
+  weight: number;
+  annual_return: number;
+  annual_volatility: number;
+};
+
+export type PortfolioStrategySummary = {
+  strategy: StrategyKey;
+  label: string;
+  expected_return: number;
+  volatility: number;
+  sharpe_ratio: number;
+  active_positions: number;
+  allocations: AssetAllocationItem[];
+};
+
+export type ClusterSummary = {
+  cluster_id: number;
+  cluster_label: string;
+  tickers: string[];
+  avg_correlation: number;
+};
+
+export type AssetSummary = {
+  ticker: string;
+  cluster_id: number;
+  cluster_label: string;
+  annual_return: number;
+  annual_volatility: number;
+};
+
+export type FrontierPoint = {
+  expected_return: number;
+  volatility: number;
+  sharpe_ratio: number;
+};
+
+export type BacktestPoint = {
+  time: string;
+  max_sharpe: number;
+  min_volatility: number;
+  equal_weight: number;
+};
+
+export type MarkowitzOptimizationResponse = {
+  generated_at: string;
+  selected_strategy: StrategyKey;
+  risk_free_rate: number;
+  max_weight_cap: number;
+  trading_days_per_year: number;
+  ticker_count: number;
+  highlighted_strategy: PortfolioStrategySummary;
+  clusters: ClusterSummary[];
+  assets: AssetSummary[];
+  strategies: Record<StrategyKey, PortfolioStrategySummary>;
+  efficient_frontier: FrontierPoint[];
+  backtest_series: BacktestPoint[];
 };

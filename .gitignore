@@ -29,6 +29,8 @@ data/api/*.json
 !data/api/overview/.gitkeep
 !data/api/tickers/.gitkeep
 !data/api/covariance/.gitkeep
+!data/api/portfolio/.gitkeep
+!frontend/*.json
 !docs/
 !docs/**/*.md
 !docs/**/.gitkeep
@@ -36,6 +38,7 @@ data/api/*.json
 # 4. Frontend artifacts
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
 
 # 5. Cau hinh bao mat va IDE
 .env

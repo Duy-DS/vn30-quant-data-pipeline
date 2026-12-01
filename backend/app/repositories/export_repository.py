@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 from typing import Any, Optional
 
@@ -62,3 +62,6 @@ class ExportRepository:
 
     def get_covariance(self) -> dict[str, Any]:
         return self._load_json(self.export_root / "covariance" / "matrix.json", ExportDataNotReadyError)
+
+    def get_portfolio_markowitz(self) -> dict[str, Any]:
+        return self._load_json(self.export_root / "portfolio" / "markowitz.json", ExportDataNotReadyError)

@@ -83,27 +83,19 @@ Toàn bộ kiểm thử tự động nằm trong thư mục `tests/` và sử d�
 | [test_export_gold_for_api.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/tests/pipeline/test_export_gold_for_api.py) | `src/serving/export_gold_for_api.py` | - `test_build_api_payloads_creates_backend_serving_contract`: dựng payload `metadata`, `overview`, `ticker_list`, `ticker_details`, `covariance`.<br>- `test_export_gold_for_api_writes_expected_json_files`: ghi đủ bộ tệp JSON bằng `_FakeSpark`.<br>- `test_export_gold_for_api_prunes_stale_ticker_json_files_on_rerun`: xóa tệp `<TICKER>.json` cũ (`BBB.json`) khi mã không còn trong dữ liệu mới. |
 | [test_backend_export_repository.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/tests/backend/test_backend_export_repository.py) | `backend/app/repositories/` & `backend/app/services/` | - `test_export_repository_reads_fixture_files`: đọc fixture JSON, chuẩn hóa ticker chữ thường (`"aaa"` → `"AAA"`).<br>- `test_services_return_expected_shapes_and_filters`: kiểm tra `MetadataService`, `OverviewService`, `TickerService`, `CovarianceService`.<br>- `test_repository_raises_for_unknown_ticker`: ném `ExportResourceNotFoundError` cho mã `"ZZZ"`. |
 | [test_backend_api.py](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/tests/backend/test_backend_api.py) | `backend/app/main.py` & `backend/app/api/*` | - `test_backend_api_serves_mvp_routes`: dùng `TestClient` kiểm tra HTTP `200` và payload JSON của cả 6 route (`/health`, `/api/v1/meta`, `/api/v1/overview`, `/api/v1/tickers`, `/api/v1/tickers/AAA`, `/api/v1/covariance?tickers=BBB`). |
+| [formatters.test.ts](file:///f:/Study%20Materials/specialized_subject/Big%20Data/vn30-quant-data-pipeline/frontend/src/formatters.test.ts) | `frontend/src/formatters.ts` | - Kiểm thử Vitest cho toàn bộ hàm định dạng số, phần trăm, khối lượng, ngày/tháng, khoảng thời gian và các biên `null`/`undefined`/`NaN`. |
+| [client.test.ts](file:///f:/Study%20Materials/specialized_subject/Big%20Data/vn30-quant-data-pipeline/frontend/src/api/client.test.ts) | `frontend/src/api/client.ts` | - Mock `fetch` kiểm thử HTTP `200`, ánh xạ lỗi `ApiRequestError` (`404`/`503` JSON & `502` text) và lỗi mạng. |
 
 ---
 
 ## 3. CI/CD Pipeline (GitHub Actions)
 
-Quy trình CI được định nghĩa tại [.github/workflows/ci.yml](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/.github/workflows/ci.yml) với tên workflow **`Data Pipeline CI`**:
+Quy trình CI được định nghĩa tại [.github/workflows/ci.yml](file:///f:/Study%20Materials/specialized_subject/Big%20Data/BigData_PJ_v2/.github/workflows/ci.yml) với tên workflow **`Data Pipeline CI`** gồm 3 jobs:
 
 - **Trigger:** Tự động kích hoạt khi `push` hoặc `pull_request` trên tất cả các nhánh (`branches: [ "**" ]`).
-- **Môi trường chạy (`build-and-test`):** `ubuntu-latest`, thiết lập `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'`.
-- **Các bước thực thi tuần tự:**
-  1. **Checkout repository:** `actions/checkout@v4`.
-  2. **Set up Java 11:** `actions/setup-java@v4` (`java-version: '11'`, `distribution: 'temurin'`).
-  3. **Set up Python 3.10:** `actions/setup-python@v5` (`python-version: "3.10"`).
-  4. **Cache pip dependencies:** `actions/cache@v4` theo hash của `**/requirements.txt`.
-  5. **Install dependencies:** Cài đặt `requirements.txt`, cùng `flake8` và `pytest`.
-  6. **Lint with flake8:**
-     - Dừng build ngay nếu có lỗi cú pháp hoặc biến chưa định nghĩa: `flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics`.
-     - Quét cảnh báo style với `--exit-zero --max-complexity=10 --max-line-length=127`.
-  7. **Syntax Check:** Chạy `python -m py_compile src/monitoring/discord_notifier.py src/monitoring/system_health_check.py src/serving/export_gold_for_api.py` để kiểm tra cú pháp mà không cần kết nối cụm HDFS trong môi trường CI.
-  8. **Run tests with pytest:** Thiết lập `PYTHONPATH: .` và chạy `pytest -v --tb=short`.
-  9. **Notify Discord on Success / Failure:** Sử dụng `curl` gửi JSON payload tới `${{ secrets.DISCORD_WEBHOOK_URL }}` tương ứng với điều kiện `if: success()` hoặc `if: failure()`.
+- **Job 1 (`build-and-test`):** `ubuntu-latest` (Java 11 + Python 3.10), chạy `flake8 src/`, `python -m py_compile` và `pytest -v --tb=short`.
+- **Job 2 (`frontend-ci`):** `ubuntu-latest` (Node.js 20 + npm cache `frontend/package-lock.json`), chạy lần lượt `npm --prefix frontend ci`, `npm --prefix frontend run typecheck` (`tsc --noEmit`), `npm --prefix frontend run test` (`vitest run`) và `npm --prefix frontend run build`.
+- **Job 3 (`notify-discord`):** `needs: [build-and-test, frontend-ci]`, `if: always()` — chỉ gửi thông báo thành công lên `${{ secrets.DISCORD_WEBHOOK_URL }}` khi cả hai job đều `success`, và báo lỗi nếu một trong hai job thất bại.
 
 ---
 

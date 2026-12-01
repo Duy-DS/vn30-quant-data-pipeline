@@ -1,4 +1,4 @@
-﻿from typing import Optional
+from typing import Optional
 
 from pydantic import BaseModel
 
@@ -12,6 +12,7 @@ class DatasetIndex(BaseModel):
     overview: str
     tickers: str
     covariance: str
+    portfolio: Optional[str] = None
 
 
 class Totals(BaseModel):

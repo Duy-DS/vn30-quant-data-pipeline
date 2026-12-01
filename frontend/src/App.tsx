@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   ApiRequestError,
+  fetchPortfolioOptimization,
   getCovariance,
   getHealth,
   getMeta,
@@ -10,11 +11,14 @@ import {
   listTickers,
 } from "./api/client";
 import { DashboardPage } from "./pages/DashboardPage";
+import { PortfolioPage } from "./pages/PortfolioPage";
 import type {
   CovarianceResponse,
   HealthResponse,
+  MarkowitzOptimizationResponse,
   MetadataResponse,
   OverviewResponse,
+  StrategyKey,
   TickerDetailResponse,
   TickerListItem,
 } from "./types/api";
@@ -59,11 +63,17 @@ function App() {
   const [tickerLoading, setTickerLoading] = useState<boolean>(false);
   const [covarianceLoading, setCovarianceLoading] = useState<boolean>(true);
   const [provenanceLoading, setProvenanceLoading] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<"dashboard" | "portfolio">("dashboard");
+  const [selectedStrategy, setSelectedStrategy] = useState<StrategyKey>("max_sharpe");
+  const [portfolio, setPortfolio] = useState<MarkowitzOptimizationResponse | null>(null);
+  const [portfolioLoading, setPortfolioLoading] = useState<boolean>(true);
+  const [portfolioError, setPortfolioError] = useState<string | null>(null);
 
   const initialRequestRef = useRef(0);
   const tickerRequestRef = useRef(0);
   const covarianceRequestRef = useRef(0);
   const provenanceRequestRef = useRef(0);
+  const portfolioRequestRef = useRef(0);
 
   async function loadInitialData(): Promise<void> {
     const requestId = initialRequestRef.current + 1;
@@ -211,11 +221,45 @@ function App() {
     setProvenanceLoading(false);
   }
 
+  async function loadPortfolioData(strategy: StrategyKey): Promise<void> {
+    const requestId = portfolioRequestRef.current + 1;
+    portfolioRequestRef.current = requestId;
+
+    setPortfolioLoading(true);
+    setPortfolioError(null);
+
+    try {
+      const response = await fetchPortfolioOptimization(strategy);
+      if (requestId !== portfolioRequestRef.current) {
+        return;
+      }
+      setPortfolio(response);
+    } catch (requestError) {
+      if (requestId !== portfolioRequestRef.current) {
+        return;
+      }
+      setPortfolioError(
+        buildErrorMessage(
+          requestError,
+          "Không thể tải dữ liệu tối ưu hóa danh mục Markowitz từ backend.",
+        ),
+      );
+    } finally {
+      if (requestId === portfolioRequestRef.current) {
+        setPortfolioLoading(false);
+      }
+    }
+  }
+
   useEffect(() => {
     void loadInitialData();
     void loadCovarianceData();
     void loadProvenanceData();
   }, []);
+
+  useEffect(() => {
+    void loadPortfolioData(selectedStrategy);
+  }, [selectedStrategy]);
 
   useEffect(() => {
     if (!selectedTicker) {
@@ -231,39 +275,73 @@ function App() {
   const selectedTickerItem = tickers.find((item) => item.ticker === selectedTicker) ?? null;
 
   return (
-    <DashboardPage
-      overview={overview}
-      tickers={tickers}
-      selectedTicker={selectedTicker}
-      selectedTickerItem={selectedTickerItem}
-      onSelectTicker={setSelectedTicker}
-      tickerDetail={tickerDetail}
-      covariance={covariance}
-      health={health}
-      metadata={metadata}
-      initialError={initialError}
-      initialLoading={initialLoading}
-      tickerError={tickerError}
-      tickerLoading={tickerLoading}
-      covarianceError={covarianceError}
-      covarianceLoading={covarianceLoading}
-      provenanceError={provenanceError}
-      provenanceLoading={provenanceLoading}
-      onRetryInitial={() => {
-        void loadInitialData();
-      }}
-      onRetryTicker={() => {
-        if (selectedTicker) {
-          void loadTickerData(selectedTicker);
-        }
-      }}
-      onRetryCovariance={() => {
-        void loadCovarianceData();
-      }}
-      onRetryProvenance={() => {
-        void loadProvenanceData();
-      }}
-    />
+    <div className="top-nav-wrapper">
+      <nav className="app-nav" aria-label="Điều hướng chính">
+        <button
+          type="button"
+          className={`app-nav__tab ${activeTab === "dashboard" ? "app-nav__tab--active" : ""}`}
+          onClick={() => setActiveTab("dashboard")}
+        >
+          Tổng quan Thị trường &amp; Chi tiết Mã
+        </button>
+        <button
+          type="button"
+          className={`app-nav__tab ${activeTab === "portfolio" ? "app-nav__tab--active" : ""}`}
+          onClick={() => setActiveTab("portfolio")}
+        >
+          Tối ưu Danh mục Markowitz
+        </button>
+      </nav>
+
+      {activeTab === "dashboard" ? (
+        <DashboardPage
+          overview={overview}
+          tickers={tickers}
+          selectedTicker={selectedTicker}
+          selectedTickerItem={selectedTickerItem}
+          onSelectTicker={setSelectedTicker}
+          tickerDetail={tickerDetail}
+          covariance={covariance}
+          health={health}
+          metadata={metadata}
+          initialError={initialError}
+          initialLoading={initialLoading}
+          tickerError={tickerError}
+          tickerLoading={tickerLoading}
+          covarianceError={covarianceError}
+          covarianceLoading={covarianceLoading}
+          provenanceError={provenanceError}
+          provenanceLoading={provenanceLoading}
+          onRetryInitial={() => {
+            void loadInitialData();
+          }}
+          onRetryTicker={() => {
+            if (selectedTicker) {
+              void loadTickerData(selectedTicker);
+            }
+          }}
+          onRetryCovariance={() => {
+            void loadCovarianceData();
+          }}
+          onRetryProvenance={() => {
+            void loadProvenanceData();
+          }}
+        />
+      ) : (
+        <main className="app-shell">
+          <PortfolioPage
+            portfolio={portfolio}
+            selectedStrategy={selectedStrategy}
+            onSelectStrategy={setSelectedStrategy}
+            loading={portfolioLoading}
+            error={portfolioError}
+            onRetry={() => {
+              void loadPortfolioData(selectedStrategy);
+            }}
+          />
+        </main>
+      )}
+    </div>
   );
 }
 

@@ -46,10 +46,23 @@ HEALTH_WEBHOOK_URL=https://discord.com/api/webhooks/...
 
 Chạy toàn bộ các lệnh dưới đây từ **thư mục gốc của repository**.
 
-### Bước 1: Khởi động cụm Docker HDFS & PySpark
+### Bước 1: Khởi động cụm Docker HDFS & PySpark (hoặc toàn bộ Stack qua Compose Profiles)
+Sử dụng tệp `docker/docker-compose.yml` (hỗ trợ `Makefile` 1-click):
 ```powershell
-docker compose -f docker/docker-compose.yml up -d --build
-docker compose -f docker/docker-compose.yml ps
+# Khởi động cụm Pipeline (namenode, datanode, jupyter-workspace)
+make up-pipeline
+# Hoặc: docker compose -f docker/docker-compose.yml --profile pipeline up -d --build
+
+# Khởi động chỉ tầng Web (backend :8000 + frontend :5173)
+make up-web
+# Hoặc: docker compose -f docker/docker-compose.yml --profile web up -d --build
+
+# Khởi động toàn bộ cả Pipeline + Web
+make up-all
+
+# Dừng và dọn sạch container/network/orphan listeners
+make down
+docker compose -f docker/docker-compose.yml --profile "*" ps
 ```
 Kiểm tra 3 container `namenode`, `datanode`, `jupyter-workspace` đều ở trạng thái `Up`:
 - NameNode Web UI: `http://localhost:9870`
