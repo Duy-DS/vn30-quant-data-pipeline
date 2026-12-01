@@ -1,4 +1,4 @@
-﻿# 1. Moi truong ao va Cache cua Python
+# 1. Moi truong ao va Cache cua Python
 venv/
 env/
 __pycache__/
@@ -13,13 +13,15 @@ __pycache__/
 data/bronze/*
 data/silver/*
 data/gold/*
+data/api/**/*.json
+data/api/*.json
 *.csv
 *.json
 *.parquet
 *.snappy
 *.delta/
 
-# Tuy nhien, CHO PHEP giu lai cac file .gitkeep
+# Tuy nhien, CHO PHEP giu lai cac file .gitkeep va toan bo he thong bang chung docs/
 !data/bronze/.gitkeep
 !data/silver/.gitkeep
 !data/gold/.gitkeep
@@ -27,6 +29,9 @@ data/gold/*
 !data/api/overview/.gitkeep
 !data/api/tickers/.gitkeep
 !data/api/covariance/.gitkeep
+!docs/
+!docs/**/*.md
+!docs/**/.gitkeep
 
 # 4. Frontend artifacts
 frontend/node_modules/
