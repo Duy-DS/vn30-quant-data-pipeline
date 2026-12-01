@@ -1,0 +1,52 @@
+networks:
+  datalake_net:
+    driver: bridge
+
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      - CLUSTER_NAME=stock_cluster
+    env_file:
+      - ./hadoop.env
+    networks:
+      - datalake_net
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    depends_on:
+      - namenode
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    env_file:
+      - ./hadoop.env
+    networks:
+      - datalake_net
+
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jupyter-workspace
+    ports:
+      - "8888:8888"
+    env_file:
+      - ../.env
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - HDFS_BASE_URI=hdfs://namenode:9000
+      - HDFS_PROJECT_ROOT=/stock-portfolio
+      - SPARK_DRIVER_MEMORY=2g
+      - PYTHONPATH=/home/jovyan/work
+    volumes:
+      - ../:/home/jovyan/work
+    depends_on:
+      - namenode
+      - datanode
+    networks:
+      - datalake_net
