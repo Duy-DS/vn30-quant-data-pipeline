@@ -4,7 +4,9 @@ RUN pip install --no-cache-dir \
     pyspark==3.2.1 \
     pandas==1.5.3 \
     numpy==1.24.4 \
-    vnstock==3.5.0 \
+    #vnstock==3.5.0 \
+    scipy==1.11.4 \
+    python-dotenv==1.0.0 \
     requests==2.32.5 \
     findspark==2.0.1 \
     ipykernel==6.29.5 \
