@@ -1,0 +1,55 @@
+﻿# 1. Moi truong ao va Cache cua Python
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+
+# 2. File tam cua Jupyter Notebook
+.ipynb_checkpoints/
+
+# 3. Du lieu
+# Chan tat ca cac file ben trong cac tang du lieu de tranh lam phinh to repo
+data/bronze/*
+data/silver/*
+data/gold/*
+*.csv
+*.json
+*.parquet
+*.snappy
+*.delta/
+
+# Tuy nhien, CHO PHEP giu lai cac file .gitkeep
+!data/bronze/.gitkeep
+!data/silver/.gitkeep
+!data/gold/.gitkeep
+!data/api/.gitkeep
+!data/api/overview/.gitkeep
+!data/api/tickers/.gitkeep
+!data/api/covariance/.gitkeep
+
+# 4. Frontend artifacts
+frontend/node_modules/
+frontend/dist/
+
+# 5. Cau hinh bao mat va IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+
+.pytest_tmp/
+.tmp_runtime/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+dist/
+
+memory-bank
+
+Thesis/*
+
+virtual_enviroment.txt
+
+image/*
