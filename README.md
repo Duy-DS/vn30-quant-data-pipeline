@@ -12,6 +12,8 @@
 
 <!-- TODO: Bổ sung ảnh chụp tổng quan Dashboard vào assets/dashboard-overview.png -->
 
+> **Bản đồ Tri thức & Kiến trúc Sống động:** Xem [docs/KNOWLEDGE_MAP.md](docs/KNOWLEDGE_MAP.md) để nắm toàn bộ sơ đồ luồng dữ liệu tương tác, lộ trình đọc hiểu 15 phút và cây tri thức 3 cấp của dự án **BDP26**.
+
 ---
 
 ## 1. C1 — System Context (Bối cảnh Hệ thống & Bài toán Big Data)
@@ -240,6 +242,7 @@ BigData_PJ_v2/
 
 | Tài liệu | Nội dung chính |
 | :--- | :--- |
+| [docs/KNOWLEDGE_MAP.md](docs/KNOWLEDGE_MAP.md) | Bản đồ Tri thức & Kiến trúc sống động (Mermaid Graph tương tác, Onboarding 15 phút, Cây tri thức 3 cấp & Ma trận kiểm thử). |
 | [docs/architecture.md](docs/architecture.md) | Kiến trúc hệ thống End-to-End, Docker Compose, Hybrid Deployment và `ADR-001`. |
 | [docs/data-dictionary.md](docs/data-dictionary.md) | Schema chi tiết Bronze/Silver/Gold/Serving, quy tắc *forward-fill* và công thức `RowMatrix`. |
 | [docs/api-reference.md](docs/api-reference.md) | Đặc tả chi tiết 6 HTTP Endpoints, Pydantic schemas, ví dụ JSON thực tế và mã lỗi. |
