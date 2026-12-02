@@ -1,0 +1,87 @@
+networks:
+  datalake_net:
+    driver: bridge
+
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: namenode
+    profiles: ["pipeline"]
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      - CLUSTER_NAME=stock_cluster
+    env_file:
+      - ./hadoop.env
+    networks:
+      - datalake_net
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: datanode
+    profiles: ["pipeline"]
+    depends_on:
+      - namenode
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    env_file:
+      - ./hadoop.env
+    networks:
+      - datalake_net
+
+  jupyter:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jupyter-workspace
+    profiles: ["pipeline"]
+    ports:
+      - "8888:8888"
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - HDFS_BASE_URI=hdfs://namenode:9000
+      - HDFS_PROJECT_ROOT=/stock-portfolio
+      - SPARK_DRIVER_MEMORY=2g
+      - PYTHONPATH=/home/jovyan/work
+    volumes:
+      - ../:/home/jovyan/work
+    depends_on:
+      - namenode
+      - datanode
+    networks:
+      - datalake_net
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: vn30-backend
+    profiles: ["web"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../data/api:/app/data/api:ro
+    restart: unless-stopped
+    networks:
+      - datalake_net
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: vn30-frontend
+    profiles: ["web"]
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - datalake_net
